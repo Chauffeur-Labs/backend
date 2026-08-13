@@ -4,6 +4,7 @@ import { eq, and } from "drizzle-orm";
 import { db } from "../db/index.js";
 import { credentials, drivers, verificationLogs } from "../db/schema.js";
 import { validate } from "../middleware/validate.js";
+import { param } from "../lib/params.js";
 
 export const verificationRoutes = Router();
 
@@ -101,7 +102,7 @@ verificationRoutes.get("/logs/:credentialId", async (req, res) => {
   const results = await db
     .select()
     .from(verificationLogs)
-    .where(eq(verificationLogs.credentialId, req.params.credentialId))
+    .where(eq(verificationLogs.credentialId, param(req, "credentialId")))
     .orderBy(verificationLogs.verifiedAt);
 
   res.json(results);

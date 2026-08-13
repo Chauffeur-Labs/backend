@@ -4,6 +4,7 @@ import { eq, and } from "drizzle-orm";
 import { db } from "../db/index.js";
 import { fleets, fleetDrivers, drivers } from "../db/schema.js";
 import { validate } from "../middleware/validate.js";
+import { param } from "../lib/params.js";
 
 export const fleetRoutes = Router();
 
@@ -37,7 +38,7 @@ fleetRoutes.get("/:id", async (req, res) => {
   const [fleet] = await db
     .select()
     .from(fleets)
-    .where(eq(fleets.id, req.params.id))
+    .where(eq(fleets.id, param(req, "id")))
     .limit(1);
 
   if (!fleet) {
@@ -60,7 +61,7 @@ fleetRoutes.get("/:id/drivers", async (req, res) => {
     })
     .from(fleetDrivers)
     .innerJoin(drivers, eq(fleetDrivers.driverId, drivers.id))
-    .where(eq(fleetDrivers.fleetId, req.params.id));
+    .where(eq(fleetDrivers.fleetId, param(req, "id")));
 
   res.json(results);
 });
@@ -70,7 +71,7 @@ fleetRoutes.post(
   "/:id/drivers",
   validate(addDriverSchema),
   async (req, res) => {
-    const fleetId = req.params.id;
+    const fleetId = param(req, "id");
     const { driverId } = req.body;
 
     // Verify fleet exists
@@ -136,8 +137,8 @@ fleetRoutes.delete("/:fleetId/drivers/:driverId", async (req, res) => {
     .set({ isActive: false })
     .where(
       and(
-        eq(fleetDrivers.fleetId, req.params.fleetId),
-        eq(fleetDrivers.driverId, req.params.driverId)
+        eq(fleetDrivers.fleetId, param(req, "fleetId")),
+        eq(fleetDrivers.driverId, param(req, "driverId"))
       )
     )
     .returning();

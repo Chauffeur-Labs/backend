@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { db } from "../db/index.js";
 import { tripRecords, drivers } from "../db/schema.js";
 import { validate } from "../middleware/validate.js";
+import { param } from "../lib/params.js";
 
 export const tripRoutes = Router();
 
@@ -63,7 +64,7 @@ tripRoutes.post(
     const inserted = await db
       .insert(tripRecords)
       .values(
-        trips.map((t) => ({
+        trips.map((t: { driverId: string; credentialId?: string; origin?: string; destination?: string; distanceKm?: number; fareAmount?: string; fareCurrency?: string; completedAt?: string; onChainHash?: string }) => ({
           ...t,
           completedAt: t.completedAt ? new Date(t.completedAt) : new Date(),
         }))
@@ -82,7 +83,7 @@ tripRoutes.get("/driver/:driverId", async (req, res) => {
   const results = await db
     .select()
     .from(tripRecords)
-    .where(eq(tripRecords.driverId, req.params.driverId))
+    .where(eq(tripRecords.driverId, param(req, "driverId")))
     .orderBy(tripRecords.completedAt);
 
   res.json(results);
@@ -93,7 +94,7 @@ tripRoutes.get("/:id", async (req, res) => {
   const [trip] = await db
     .select()
     .from(tripRecords)
-    .where(eq(tripRecords.id, req.params.id))
+    .where(eq(tripRecords.id, param(req, "id")))
     .limit(1);
 
   if (!trip) {

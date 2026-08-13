@@ -4,6 +4,7 @@ import { eq, and } from "drizzle-orm";
 import { db } from "../db/index.js";
 import { credentials, drivers, attestationPartners } from "../db/schema.js";
 import { validate } from "../middleware/validate.js";
+import { param } from "../lib/params.js";
 
 export const credentialRoutes = Router();
 
@@ -107,7 +108,7 @@ credentialRoutes.get("/:id", async (req, res) => {
   const [credential] = await db
     .select()
     .from(credentials)
-    .where(eq(credentials.id, req.params.id))
+    .where(eq(credentials.id, param(req, "id")))
     .limit(1);
 
   if (!credential) {
@@ -122,7 +123,7 @@ credentialRoutes.get("/driver/:driverId", async (req, res) => {
   const results = await db
     .select()
     .from(credentials)
-    .where(eq(credentials.driverId, req.params.driverId));
+    .where(eq(credentials.driverId, param(req, "driverId")));
 
   res.json(results);
 });
@@ -139,7 +140,7 @@ credentialRoutes.post(
         revokedAt: new Date(),
         revocationReason: req.body.reason,
       })
-      .where(eq(credentials.id, req.params.id))
+      .where(eq(credentials.id, param(req, "id")))
       .returning();
 
     if (!credential) {

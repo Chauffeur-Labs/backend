@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { db } from "../db/index.js";
 import { drivers } from "../db/schema.js";
 import { validate } from "../middleware/validate.js";
+import { param } from "../lib/params.js";
 
 export const driverRoutes = Router();
 
@@ -56,7 +57,7 @@ driverRoutes.get("/:id", async (req, res) => {
   const [driver] = await db
     .select()
     .from(drivers)
-    .where(eq(drivers.id, req.params.id))
+    .where(eq(drivers.id, param(req, "id")))
     .limit(1);
 
   if (!driver) {
@@ -71,7 +72,7 @@ driverRoutes.get("/wallet/:address", async (req, res) => {
   const [driver] = await db
     .select()
     .from(drivers)
-    .where(eq(drivers.walletAddress, req.params.address))
+    .where(eq(drivers.walletAddress, param(req, "address")))
     .limit(1);
 
   if (!driver) {
@@ -96,7 +97,7 @@ driverRoutes.patch(
           : undefined,
         updatedAt: new Date(),
       })
-      .where(eq(drivers.id, req.params.id))
+      .where(eq(drivers.id, param(req, "id")))
       .returning();
 
     if (!driver) {
