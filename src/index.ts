@@ -8,6 +8,7 @@ import { credentialRoutes } from "./routes/credentials.js";
 import { fleetRoutes } from "./routes/fleets.js";
 import { verificationRoutes } from "./routes/verification.js";
 import { tripRoutes } from "./routes/trips.js";
+import { partnerRoutes } from "./routes/partners.js";
 
 const app = express();
 
@@ -27,6 +28,7 @@ app.use("/api/credentials", credentialRoutes);
 app.use("/api/fleets", fleetRoutes);
 app.use("/api/verify", verificationRoutes);
 app.use("/api/trips", tripRoutes);
+app.use("/api/partners", partnerRoutes);
 
 // 404
 app.use((_req, res) => {

@@ -1,10 +1,11 @@
 import { Router } from "express";
 import { z } from "zod";
-import { eq } from "drizzle-orm";
+import { eq, count } from "drizzle-orm";
 import { db } from "../db/index.js";
 import { drivers } from "../db/schema.js";
 import { validate } from "../middleware/validate.js";
 import { param } from "../lib/params.js";
+import { getPagination, paginatedResponse } from "../lib/pagination.js";
 
 export const driverRoutes = Router();
 
@@ -111,11 +112,24 @@ driverRoutes.patch(
 // GET /api/drivers — list all drivers (with optional status filter)
 driverRoutes.get("/", async (req, res) => {
   const status = req.query.status as string | undefined;
+  const pagination = getPagination(req);
 
-  const query = db.select().from(drivers);
-  const results = status
-    ? await query.where(eq(drivers.status, status as "pending" | "verified" | "suspended" | "deactivated"))
-    : await query;
+  const whereClause = status
+    ? eq(drivers.status, status as "pending" | "verified" | "suspended" | "deactivated")
+    : undefined;
 
-  res.json(results);
+  const [data, totalResult] = await Promise.all([
+    db
+      .select()
+      .from(drivers)
+      .where(whereClause)
+      .limit(pagination.limit)
+      .offset(pagination.offset),
+    db
+      .select({ total: count() })
+      .from(drivers)
+      .where(whereClause),
+  ]);
+
+  res.json(paginatedResponse(data, totalResult[0].total, pagination));
 });

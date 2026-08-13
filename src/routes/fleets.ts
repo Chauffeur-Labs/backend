@@ -1,10 +1,11 @@
 import { Router } from "express";
 import { z } from "zod";
-import { eq, and } from "drizzle-orm";
+import { eq, and, count } from "drizzle-orm";
 import { db } from "../db/index.js";
 import { fleets, fleetDrivers, drivers } from "../db/schema.js";
 import { validate } from "../middleware/validate.js";
 import { param } from "../lib/params.js";
+import { getPagination, paginatedResponse } from "../lib/pagination.js";
 
 export const fleetRoutes = Router();
 
@@ -151,7 +152,17 @@ fleetRoutes.delete("/:fleetId/drivers/:driverId", async (req, res) => {
 });
 
 // GET /api/fleets — list all fleets
-fleetRoutes.get("/", async (_req, res) => {
-  const results = await db.select().from(fleets);
-  res.json(results);
+fleetRoutes.get("/", async (req, res) => {
+  const pagination = getPagination(req);
+
+  const [data, totalResult] = await Promise.all([
+    db
+      .select()
+      .from(fleets)
+      .limit(pagination.limit)
+      .offset(pagination.offset),
+    db.select({ total: count() }).from(fleets),
+  ]);
+
+  res.json(paginatedResponse(data, totalResult[0].total, pagination));
 });

@@ -1,10 +1,11 @@
 import { Router } from "express";
 import { z } from "zod";
-import { eq, and } from "drizzle-orm";
+import { eq, and, count } from "drizzle-orm";
 import { db } from "../db/index.js";
 import { credentials, drivers, attestationPartners } from "../db/schema.js";
 import { validate } from "../middleware/validate.js";
 import { param } from "../lib/params.js";
+import { getPagination, paginatedResponse } from "../lib/pagination.js";
 
 export const credentialRoutes = Router();
 
@@ -154,13 +155,24 @@ credentialRoutes.post(
 // GET /api/credentials — list all credentials (with optional status filter)
 credentialRoutes.get("/", async (req, res) => {
   const status = req.query.status as string | undefined;
+  const pagination = getPagination(req);
 
-  const query = db.select().from(credentials);
-  const results = status
-    ? await query.where(
-        eq(credentials.status, status as "active" | "expired" | "revoked" | "suspended")
-      )
-    : await query;
+  const whereClause = status
+    ? eq(credentials.status, status as "active" | "expired" | "revoked" | "suspended")
+    : undefined;
 
-  res.json(results);
+  const [data, totalResult] = await Promise.all([
+    db
+      .select()
+      .from(credentials)
+      .where(whereClause)
+      .limit(pagination.limit)
+      .offset(pagination.offset),
+    db
+      .select({ total: count() })
+      .from(credentials)
+      .where(whereClause),
+  ]);
+
+  res.json(paginatedResponse(data, totalResult[0].total, pagination));
 });
