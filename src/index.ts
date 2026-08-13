@@ -12,6 +12,7 @@ import { tripRoutes } from "./routes/trips.js";
 import { partnerRoutes } from "./routes/partners.js";
 import { analyticsRoutes } from "./routes/analytics.js";
 import { webhookRoutes } from "./routes/webhooks.js";
+import { searchRoutes } from "./routes/search.js";
 
 const app = express();
 
@@ -41,6 +42,7 @@ app.use("/api/trips", requireAuth("trips"), tripRoutes);
 app.use("/api/partners", requireAuth("partners"), partnerRoutes);
 app.use("/api/analytics", requireAuth("analytics"), analyticsRoutes);
 app.use("/api/webhooks", requireAuth("webhooks"), webhookRoutes);
+app.use("/api/search", searchRoutes);
 
 // 404
 app.use((_req, res) => {
