@@ -21,37 +21,116 @@ npm run dev             # start dev server on port 3000
 
 ## API Routes
 
-### Drivers
+### Drivers (public)
 - `POST /api/drivers` — Register a new driver
-- `GET /api/drivers` — List all drivers (optional `?status=` filter)
+- `GET /api/drivers` — List drivers (paginated, optional `?status=` filter)
 - `GET /api/drivers/:id` — Get driver by ID
 - `GET /api/drivers/wallet/:address` — Get driver by wallet address
 - `PATCH /api/drivers/:id` — Update driver profile
 
-### Credentials
+### Credentials (auth required)
 - `POST /api/credentials` — Issue a new SBT credential
-- `GET /api/credentials` — List all credentials (optional `?status=` filter)
+- `GET /api/credentials` — List credentials (paginated, optional `?status=` filter)
 - `GET /api/credentials/:id` — Get credential by ID
 - `GET /api/credentials/driver/:driverId` — List credentials for a driver
 - `POST /api/credentials/:id/revoke` — Revoke a credential
 
-### Fleets
+### Fleets (auth required)
 - `POST /api/fleets` — Create a fleet
-- `GET /api/fleets` — List all fleets
+- `GET /api/fleets` — List fleets (paginated)
 - `GET /api/fleets/:id` — Get fleet by ID
 - `GET /api/fleets/:id/drivers` — List drivers in a fleet
 - `POST /api/fleets/:id/drivers` — Add driver to fleet
 - `DELETE /api/fleets/:fleetId/drivers/:driverId` — Remove driver from fleet
 
-### Verification
+### Verification (public)
 - `POST /api/verify` — Verify a credential (returns status + driver info)
 - `GET /api/verify/logs/:credentialId` — Get verification history
 
-### Trips
+### Trips (auth required)
 - `POST /api/trips` — Record a single trip
 - `POST /api/trips/batch` — Record up to 50 trips at once
 - `GET /api/trips/driver/:driverId` — Get trip history for a driver
 - `GET /api/trips/:id` — Get a single trip
+
+### Attestation Partners (auth required)
+- `POST /api/partners` — Register a new attestation partner
+- `GET /api/partners` — List partners (paginated)
+- `GET /api/partners/:id` — Get partner by ID
+- `PATCH /api/partners/:id` — Update partner
+- `POST /api/partners/:id/deactivate` — Deactivate a partner
+
+### Analytics (auth required)
+- `GET /api/analytics/overview` — Protocol-wide stats
+- `GET /api/analytics/fleet/:id` — Fleet-specific stats
+- `GET /api/analytics/verifications/recent` — Recent verification activity
+- `GET /api/analytics/credentials/by-type` — Credential breakdown by type
+
+### Webhooks (auth required)
+- `POST /api/webhooks` — Register a webhook
+- `GET /api/webhooks` — List registered webhooks
+- `DELETE /api/webhooks/:id` — Remove a webhook
+
+### Search (public)
+- `GET /api/search?q=<query>&type=<driver|credential|fleet|all>` — Global search
+
+### Health
+- `GET /health` — Health check (returns network, contract ID, version)
+
+## Authentication
+
+Protected routes require an API key in the `Authorization` header:
+
+```
+Authorization: Bearer <api-key>
+```
+
+In development mode, auth is optional. A dev key is auto-seeded: `dev-key-chauffeur-labs-2026`
+
+## Pagination
+
+All list endpoints support pagination via query params:
+
+```
+GET /api/drivers?page=1&limit=20
+```
+
+Response includes:
+```json
+{
+  "data": [...],
+  "pagination": {
+    "page": 1,
+    "limit": 20,
+    "total": 150,
+    "totalPages": 8,
+    "hasNext": true,
+    "hasPrev": false
+  }
+}
+```
+
+## Webhooks
+
+Register webhooks to receive real-time notifications for events:
+
+```json
+POST /api/webhooks
+{
+  "url": "https://your-app.com/webhook",
+  "events": ["credential.issued", "credential.revoked"],
+  "secret": "optional-verification-secret"
+}
+```
+
+Supported events:
+- `credential.issued` — New credential minted
+- `credential.revoked` — Credential revoked
+- `credential.expired` — Credential expired
+- `driver.verified` — Driver status changed to verified
+- `driver.suspended` — Driver suspended
+- `trip.recorded` — New trip recorded
+- `verification.completed` — Credential verified by venue
 
 ## Database Schema
 
