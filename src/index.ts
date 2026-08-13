@@ -9,6 +9,8 @@ import { fleetRoutes } from "./routes/fleets.js";
 import { verificationRoutes } from "./routes/verification.js";
 import { tripRoutes } from "./routes/trips.js";
 import { partnerRoutes } from "./routes/partners.js";
+import { analyticsRoutes } from "./routes/analytics.js";
+import { webhookRoutes } from "./routes/webhooks.js";
 
 const app = express();
 
@@ -29,6 +31,8 @@ app.use("/api/fleets", fleetRoutes);
 app.use("/api/verify", verificationRoutes);
 app.use("/api/trips", tripRoutes);
 app.use("/api/partners", partnerRoutes);
+app.use("/api/analytics", analyticsRoutes);
+app.use("/api/webhooks", webhookRoutes);
 
 // 404
 app.use((_req, res) => {
